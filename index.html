@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KirimMsg</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ══ INTRO SPLASH (fullscreen, plays once on load) ══ -->
+<div id="intro-splash">
+  <div class="intro-bg">
+    <div class="intro-orb orb-1"></div>
+    <div class="intro-orb orb-2"></div>
+    <div class="intro-orb orb-3"></div>
+  </div>
+  <div class="intro-center">
+    <!-- logo mark: paper-plane morphing ring -->
+    <div class="intro-logo-wrap" id="intro-logo-wrap">
+      <svg class="intro-logo-svg" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- outer ring -->
+        <circle class="ring-outer" cx="40" cy="40" r="36" stroke="url(#g1)" stroke-width="2.5"/>
+        <!-- inner ring -->
+        <circle class="ring-inner" cx="40" cy="40" r="26" stroke="url(#g2)" stroke-width="1.5" opacity="0.5"/>
+        <!-- paper plane -->
+        <g class="plane-group">
+          <path class="plane-body"
+            d="M22 40 L54 24 L44 40 L54 56 Z"
+            fill="url(#g3)"/>
+          <path class="plane-tail"
+            d="M44 40 L36 46 L38 56 L44 40Z"
+            fill="url(#g3)" opacity="0.7"/>
+        </g>
+        <!-- shine dot -->
+        <circle class="shine-dot" cx="52" cy="28" r="3" fill="white" opacity="0.9"/>
+        <defs>
+          <linearGradient id="g1" x1="4" y1="4" x2="76" y2="76" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#00e5b0"/>
+            <stop offset="100%" stop-color="#005c4b"/>
+          </linearGradient>
+          <linearGradient id="g2" x1="14" y1="14" x2="66" y2="66" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#00a884"/>
+            <stop offset="100%" stop-color="#003d33"/>
+          </linearGradient>
+          <linearGradient id="g3" x1="22" y1="24" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#b2ffe8"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <!-- glow behind svg -->
+      <div class="intro-glow"></div>
+    </div>
+
+    <!-- wordmark -->
+    <div class="intro-wordmark" id="intro-wordmark">
+      <span class="wm-kiri">Kirim</span><span class="wm-msg">Msg</span>
+    </div>
+    <div class="intro-tagline" id="intro-tagline">Pesan terenkripsi. Aman & cepat.</div>
+
+    <!-- progress bar -->
+    <div class="intro-bar-wrap" id="intro-bar-wrap">
+      <div class="intro-bar" id="intro-bar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH SCREEN — WA-style multi-step -->
+<div id="auth-screen" class="screen hidden">
+
+  <!-- animated bg blobs -->
+  <div class="auth-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="auth-card" id="auth-card">
+
+    <!-- STEP 0: splash / logo -->
+    <div class="auth-step active" id="step-splash">
+      <div class="splash-logo">
+        <div class="splash-icon-ring">
+          <!-- inline svg logo mini -->
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:36px;height:36px">
+            <circle cx="24" cy="24" r="22" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+            <path d="M12 24 L34 13 L27 24 L34 35 Z" fill="white"/>
+            <path d="M27 24 L21 29 L23 36 L27 24Z" fill="rgba(255,255,255,0.65)"/>
+          </svg>
+        </div>
+        <div class="splash-pulse"></div>
+      </div>
+      <h1 class="splash-title"><span class="wm-kiri">Kirim</span><span class="wm-msg" style="color:#b2ffe8">Msg</span></h1>
+      <p class="splash-sub">Pesan terenkripsi end-to-end.<br>Privasi kamu, terjaga.</p>
+      <div class="e2e-badge">🔒 End-to-End Encrypted</div>
+      <button class="wa-btn" onclick="goStep('phone')">Mulai</button>
+      <p class="splash-terms">Dengan melanjutkan, kamu setuju dengan<br><a href="#">Ketentuan Layanan</a> kami</p>
+    </div>
+
+    <!-- STEP 1: phone number -->
+    <div class="auth-step" id="step-phone">
+      <button class="back-step-btn" onclick="goStep('splash')">←</button>
+      <div class="step-icon">📱</div>
+      <h2 class="step-title">Masukkan nomor HP</h2>
+      <p class="step-sub">KirimMsg akan memverifikasi nomor kamu</p>
+
+      <div class="phone-input-wrap">
+        <div class="country-code" onclick="toggleCountryPicker()">
+          <span id="flag">🇮🇩</span>
+          <span id="dial-code">+62</span>
+          <span class="caret">▾</span>
+        </div>
+        <div class="float-input-wrap">
+          <input type="tel" id="phone-input" class="phone-field"
+                 oninput="formatPhone(this)" onkeydown="phoneKey(event)"
+                 placeholder=" " autocomplete="tel" inputmode="numeric" />
+          <label class="float-label">Nomor HP</label>
+        </div>
+      </div>
+
+      <!-- country picker dropdown -->
+      <div id="country-picker" class="country-picker hidden">
+        <input type="text" id="country-search" placeholder="Cari negara..." oninput="filterCountries()" />
+        <div id="country-list" class="country-list"></div>
+      </div>
+
+      <div id="phone-error" class="wa-error hidden"></div>
+      <button class="wa-btn" onclick="submitPhone()">Lanjut</button>
+    </div>
+
+    <!-- STEP 2: password (login) -->
+    <div class="auth-step" id="step-password">
+      <button class="back-step-btn" onclick="goStep('phone')">←</button>
+      <div class="step-icon">🔐</div>
+      <h2 class="step-title">Masukkan password</h2>
+      <p class="step-sub" id="pw-sub">Halo! Masukkan password untuk melanjutkan</p>
+
+      <div class="float-input-wrap" style="margin-top:24px">
+        <input type="password" id="pw-input" class="wa-input"
+               placeholder=" " onkeydown="pwKey(event)" />
+        <label class="float-label">Password</label>
+        <button class="eye-btn" onclick="togglePw('pw-input', this)" tabindex="-1">👁</button>
+      </div>
+
+      <div id="pw-error" class="wa-error hidden"></div>
+      <button class="wa-btn" id="pw-btn" onclick="loginWithPhone()">Masuk</button>
+      <button class="wa-link-btn" onclick="goStep('register')">Belum punya akun? Daftar</button>
+    </div>
+
+    <!-- STEP 3: register -->
+    <div class="auth-step" id="step-register">
+      <button class="back-step-btn" onclick="goStep('phone')">←</button>
+      <div class="step-icon">✨</div>
+      <h2 class="step-title">Buat akun baru</h2>
+      <p class="step-sub" id="reg-sub">Nomor: <strong id="reg-phone-display"></strong></p>
+
+      <div class="float-input-wrap">
+        <input type="text" id="reg-name-wa" class="wa-input" placeholder=" " />
+        <label class="float-label">Nama Lengkap</label>
+      </div>
+      <div class="float-input-wrap">
+        <input type="text" id="reg-username-wa" class="wa-input" placeholder=" "
+               oninput="checkUsername()" />
+        <label class="float-label">Username</label>
+        <span class="input-status" id="username-status"></span>
+      </div>
+      <div class="float-input-wrap">
+        <input type="password" id="reg-pw-wa" class="wa-input" placeholder=" " />
+        <label class="float-label">Password</label>
+        <button class="eye-btn" onclick="togglePw('reg-pw-wa', this)" tabindex="-1">👁</button>
+      </div>
+      <div class="float-input-wrap">
+        <input type="password" id="reg-pw2-wa" class="wa-input" placeholder=" " />
+        <label class="float-label">Konfirmasi Password</label>
+      </div>
+
+      <div id="reg-error" class="wa-error hidden"></div>
+      <button class="wa-btn" onclick="registerWA()">Buat Akun</button>
+    </div>
+
+    <!-- loading overlay -->
+    <div id="auth-loading" class="auth-loading hidden">
+      <div class="spinner"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <img id="my-avatar" src="https://ui-avatars.com/api/?background=128C7E&color=fff&name=U" class="avatar" />
+      <div class="sidebar-brand">
+        <span class="sidebar-name" id="my-name"></span>
+        <span class="sidebar-app-name"><span class="wm-kiri">Kirim</span><span class="wm-msg">Msg</span> <span class="e2e-mini">🔒</span></span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="showSearch()" title="Cari">🔍</button>
+        <button class="icon-btn" onclick="newChat()" title="Chat baru">✏️</button>
+      </div>
+    </div>
+
+    <div id="search-bar" class="hidden">
+      <input type="text" id="search-input" placeholder="Cari kontak..." oninput="searchUsers()" />
+      <div id="search-results"></div>
+    </div>
+
+    <!-- CHAT LIST -->
+    <div id="tab-chats" class="tab-panel">
+      <div id="chat-list"></div>
+    </div>
+
+    <!-- STATUS LIST -->
+    <div id="tab-status" class="tab-panel hidden">
+      <div class="status-add">
+        <button class="status-add-btn" onclick="showAddStatus()">
+          <span class="add-icon">+</span>
+          <div>
+            <div class="status-add-title">Status Saya</div>
+            <div class="status-add-sub">Ketuk untuk tambah status</div>
+          </div>
+        </button>
+      </div>
+      <div class="divider-label">Kontak terbaru</div>
+      <div id="status-list"></div>
+    </div>
+
+    <!-- REELS FEED (sidebar preview) -->
+    <div id="tab-reels" class="tab-panel hidden">
+      <div id="reels-sidebar"></div>
+    </div>
+
+    <!-- CHANNELS LIST -->
+    <div id="tab-channels" class="tab-panel hidden">
+      <div class="channel-header-actions">
+        <button class="btn-sm" onclick="showCreateChannel()">+ Buat Saluran</button>
+      </div>
+      <div id="channels-list"></div>
+    </div>
+
+    <!-- LIQUID GLASS BOTTOM NAV -->
+    <div class="glass-nav-wrap">
+      <nav class="glass-nav">
+        <button class="glass-btn active" data-tab="chats" onclick="switchNav('chats')">
+          <span class="glass-icon">💬</span>
+          <span class="glass-label">Chat</span>
+          <span id="unread-badge" class="badge hidden">0</span>
+        </button>
+        <button class="glass-btn" data-tab="status" onclick="switchNav('status')">
+          <span class="glass-icon">⭕</span>
+          <span class="glass-label">Status</span>
+        </button>
+        <button class="glass-btn" data-tab="reels" onclick="switchNav('reels')">
+          <span class="glass-icon">🎬</span>
+          <span class="glass-label">Reels</span>
+        </button>
+        <button class="glass-btn" data-tab="channels" onclick="switchNav('channels')">
+          <span class="glass-icon">📡</span>
+          <span class="glass-label">Saluran</span>
+        </button>
+        <button class="glass-btn" data-tab="settings" onclick="showSettings()">
+          <span class="glass-icon">👤</span>
+          <span class="glass-label">Akun</span>
+        </button>
+        <!-- sliding pill indicator -->
+        <span class="glass-pill" id="glass-pill"></span>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- EMPTY STATE -->
+    <div id="empty-state" class="empty-state">
+      <div class="empty-icon">💬</div>
+      <h2>ChatApp</h2>
+      <p>Pilih percakapan untuk mulai chatting</p>
+    </div>
+
+    <!-- CHAT VIEW -->
+    <div id="chat-view" class="hidden">
+      <div class="chat-header">
+        <button class="icon-btn back-btn" onclick="closeChatView()">←</button>
+        <img id="chat-avatar" src="" class="avatar" onclick="showChatInfo()" />
+        <div class="chat-header-info" onclick="showChatInfo()">
+          <div id="chat-name" class="chat-name"></div>
+          <div id="chat-status" class="chat-sub"></div>
+        </div>
+        <div class="chat-header-actions">
+          <button class="icon-btn" title="Telpon">📞</button>
+          <button class="icon-btn" title="Video">📹</button>
+          <button class="icon-btn" onclick="toggleChatMenu()" title="Menu">⋮</button>
+        </div>
+        <div id="chat-menu" class="dropdown hidden">
+          <button onclick="showChatInfo()">Info Kontak</button>
+          <button onclick="clearChat()">Hapus Chat</button>
+        </div>
+      </div>
+
+      <div id="messages-container" class="messages-container" onscroll="handleMsgScroll()">
+        <div id="messages-list"></div>
+      </div>
+
+      <div id="reply-preview" class="reply-preview hidden">
+        <div class="reply-info">
+          <strong id="reply-name"></strong>
+          <span id="reply-text"></span>
+        </div>
+        <button onclick="cancelReply()">✕</button>
+      </div>
+
+      <div class="message-input-bar">
+        <button class="icon-btn" onclick="triggerAttach()" title="Lampiran">📎</button>
+        <input type="file" id="file-input" class="hidden" onchange="handleFileUpload()" accept="image/*,video/*,.pdf" />
+        <div id="msg-input" class="msg-input" contenteditable="true"
+             data-placeholder="Ketik pesan..."
+             onkeydown="handleInputKey(event)"
+             oninput="handleTyping()"></div>
+        <button class="icon-btn" onclick="sendMessage()" title="Kirim">📤</button>
+      </div>
+    </div>
+
+    <!-- STATUS VIEWER -->
+    <div id="status-viewer" class="hidden status-viewer">
+      <div class="status-progress-bar" id="status-progress-bar"></div>
+      <div class="status-header">
+        <button class="icon-btn light" onclick="closeStatus()">✕</button>
+        <img id="sv-avatar" src="" class="avatar" />
+        <div>
+          <div id="sv-name" class="sv-name"></div>
+          <div id="sv-time" class="sv-time"></div>
+        </div>
+      </div>
+      <div id="status-content" class="status-content"></div>
+      <div class="status-nav">
+        <button onclick="prevStatus()">‹</button>
+        <button onclick="nextStatus()">›</button>
+      </div>
+      <div id="status-view-info" class="status-view-info hidden">
+        <span id="sv-count">0 dilihat</span>
+      </div>
+    </div>
+
+    <!-- REELS VIEWER -->
+    <div id="reels-viewer" class="hidden reels-viewer">
+      <div id="reels-container"></div>
+    </div>
+
+    <!-- CHANNEL VIEWER -->
+    <div id="channel-viewer" class="hidden channel-viewer">
+      <div class="chat-header">
+        <button class="icon-btn back-btn" onclick="closeChannelView()">←</button>
+        <img id="ch-avatar" src="" class="avatar" />
+        <div class="chat-header-info">
+          <div id="ch-name" class="chat-name"></div>
+          <div id="ch-sub-count" class="chat-sub"></div>
+        </div>
+        <button id="ch-sub-btn" class="btn-sm" onclick="toggleSubscribe()">Ikuti</button>
+      </div>
+      <div id="channel-posts" class="channel-posts"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="settings-modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Pengaturan</h3>
+      <button onclick="closeModal('settings-modal')">✕</button>
+    </div>
+    <div class="settings-body">
+      <div class="settings-avatar-row">
+        <img id="settings-avatar" src="" class="avatar-lg" />
+        <button class="btn-sm" onclick="triggerAvatarUpload()">Ganti Foto</button>
+        <input type="file" id="avatar-input" class="hidden" accept="image/*" onchange="uploadAvatar()" />
+      </div>
+      <div class="settings-field">
+        <label>Nama</label>
+        <input type="text" id="settings-name" />
+      </div>
+      <div class="settings-field">
+        <label>Bio</label>
+        <input type="text" id="settings-bio" />
+      </div>
+      <div class="settings-field">
+        <label>Username</label>
+        <input type="text" id="settings-username" disabled />
+      </div>
+      <div class="settings-field">
+        <label>No. HP</label>
+        <input type="text" id="settings-phone" disabled />
+      </div>
+      <button class="btn-primary" onclick="saveSettings()">Simpan</button>
+      <hr/>
+      <button class="btn-danger" onclick="logout()">Keluar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD STATUS MODAL -->
+<div id="status-modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Tambah Status</h3>
+      <button onclick="closeModal('status-modal')">✕</button>
+    </div>
+    <div class="status-compose">
+      <div class="status-bg-preview" id="status-bg-preview">
+        <div id="status-compose-text" contenteditable="true" data-placeholder="Ketik status..." class="status-text-input"></div>
+      </div>
+      <div class="color-row">
+        <span class="color-dot" style="background:#128C7E" onclick="setStatusBg('#128C7E')"></span>
+        <span class="color-dot" style="background:#075E54" onclick="setStatusBg('#075E54')"></span>
+        <span class="color-dot" style="background:#1a1a2e" onclick="setStatusBg('#1a1a2e')"></span>
+        <span class="color-dot" style="background:#e94560" onclick="setStatusBg('#e94560')"></span>
+        <span class="color-dot" style="background:#f5a623" onclick="setStatusBg('#f5a623')"></span>
+        <span class="color-dot" style="background:#7b2d8b" onclick="setStatusBg('#7b2d8b')"></span>
+      </div>
+      <div class="status-actions">
+        <button class="btn-sm" onclick="triggerStatusMedia()">📸 Foto/Video</button>
+        <input type="file" id="status-media-input" class="hidden" accept="image/*,video/*" onchange="uploadStatusMedia()" />
+        <button class="btn-primary" onclick="postStatus()">Bagikan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW CHAT MODAL -->
+<div id="new-chat-modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Chat Baru</h3>
+      <button onclick="closeModal('new-chat-modal')">✕</button>
+    </div>
+    <input type="text" id="nc-search" placeholder="Cari kontak..." oninput="searchNewChat()" />
+    <div id="nc-results"></div>
+  </div>
+</div>
+
+<!-- CREATE CHANNEL MODAL -->
+<div id="channel-modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Buat Saluran</h3>
+      <button onclick="closeModal('channel-modal')">✕</button>
+    </div>
+    <div class="settings-field">
+      <label>Nama Saluran</label>
+      <input type="text" id="ch-new-name" placeholder="Contoh: Tech News" />
+    </div>
+    <div class="settings-field">
+      <label>Deskripsi</label>
+      <input type="text" id="ch-new-desc" placeholder="Tentang saluran ini..." />
+    </div>
+    <button class="btn-primary" onclick="createChannel()">Buat</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="crypto.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
