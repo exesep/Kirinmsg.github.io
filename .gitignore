@@ -1,0 +1,34 @@
+# Dependencies
+/vendor/
+
+# Uploads (user content — jangan di-push)
+/uploads/avatars/*
+/uploads/reels/*
+/uploads/status/*
+/uploads/media/*
+!uploads/avatars/.gitkeep
+!uploads/reels/.gitkeep
+!uploads/status/.gitkeep
+!uploads/media/.gitkeep
+
+# Config sensitif — WAJIB exclude
+# Buat config.php dari config.example.php
+config.php
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+error_log
+
+# PHP sessions
+/tmp/

@@ -1,27 +1,45 @@
-# ChatApp
+# KirimMsg 💬
 
-WhatsApp-clone: Chat, Status, Reels, Saluran — PHP + MySQL, port 3250.
+Aplikasi pesan terenkripsi end-to-end. PHP + MySQL + Ratchet WebSocket.
 
-## Setup (5 menit)
+![PHP](https://img.shields.io/badge/PHP-8.1+-777BB4?logo=php) ![MySQL](https://img.shields.io/badge/MySQL-8.0+-4479A1?logo=mysql) ![WebSocket](https://img.shields.io/badge/WebSocket-Ratchet-00a884)
 
-### 1. Syarat
-- PHP 8.1+ (cek: `php -v`)
-- MySQL 8+ / MariaDB 10.6+
+## Fitur
+- 💬 Chat privat & grup — reply, hapus, gambar/video
+- ⭕ Status 24 jam — teks, foto, video
+- 🎬 Reels — scroll snap, like, komentar
+- 📡 Saluran — broadcast, subscribe
+- 🔒 **End-to-End Encryption** — ECDH P-256 + AES-GCM-256
+- ⚡ Real-time — Ratchet WebSocket (port 3251)
+- 🎨 Liquid glass bottom nav, animasi smooth
 
-### 2. Import database
+## Instalasi
+
+### 1. Clone
+```bash
+git clone https://github.com/USERNAME/kirinmsg.git
+cd kirinmsg
+```
+
+### 2. Install dependensi
+```bash
+composer install
+```
+
+### 3. Konfigurasi
+```bash
+cp config.example.php config.php
+# Edit config.php: DB_USER, DB_PASS, SECRET_KEY
+```
+
+### 4. Database
 ```bash
 mysql -u root -p < schema.sql
+php seed_marko.php
 ```
 
-### 3. Edit config
-Buka `config.php`, ubah:
-```php
-define('DB_USER', 'root');   // MySQL user kamu
-define('DB_PASS', '');       // MySQL password kamu
-define('SECRET_KEY', 'isi_32_char_random'); // php -r "echo bin2hex(random_bytes(16));"
-```
+### 5. Jalankan
 
-### 4. Jalankan
 **Windows:**
 ```
 start.bat
@@ -32,53 +50,65 @@ start.bat
 chmod +x start.sh && ./start.sh
 ```
 
-**Manual:**
+**Manual (2 terminal):**
 ```bash
+# Terminal 1 — HTTP
 php -S localhost:3250 router.php
+
+# Terminal 2 — WebSocket
+php ws/server.php
 ```
 
-### 5. Buka browser
+### 6. Buka
 ```
 http://localhost:3250
 ```
 
-Demo akun: `kindmops` / `alice` / `bob`  
-Password semua: belum di-set, daftar baru lewat UI.
+## Akun demo
+Jalankan `php seed_marko.php` lalu login dengan:
 
-## Fitur
-- 💬 **Chat** — private & grup, reply, hapus, gambar/video, unread badge
-- ⭕ **Status** — 24 jam, teks + warna, foto, video, viewer count
-- 🎬 **Reels** — upload video, like, komentar, scroll snap
-- 📡 **Saluran** — buat, subscribe, posting konten
-- ⚙️ **Settings** — ubah nama, bio, foto profil
-- 🔍 **Search** — cari kontak, mulai chat baru
+| Username | Password |
+|----------|----------|
+| marko | 0123456 |
+| kindmops | kindmops |
+| alice | alice123 |
+| bob | bob123 |
 
-## Struktur file
+## Struktur
 ```
-chatapp/
-├── index.html      ← SPA entry
-├── style.css       ← UI dark theme (WA-inspired)
-├── app.js          ← Frontend logic
-├── config.php      ← DB config
-├── router.php      ← PHP built-in server router
-├── schema.sql      ← MySQL schema + demo data
-├── api/
-│   ├── index.php   ← Router
-│   ├── auth.php    ← Login / register / logout
-│   ├── users.php   ← Profile, search, contacts
-│   ├── chats.php   ← Conversations
-│   ├── messages.php← Send / fetch / delete
-│   ├── status.php  ← Stories
-│   ├── reels.php   ← Short videos
-│   ├── channels.php← Broadcast channels
-│   └── upload.php  ← File upload handler
-└── uploads/        ← Media storage (auto-created)
-    ├── avatars/
-    ├── reels/
-    ├── status/
-    └── media/
+kirinmsg/
+├── index.html          ← SPA entry
+├── style.css           ← Dark UI + liquid glass
+├── app.js              ← Frontend logic
+├── crypto.js           ← E2E encryption (Web Crypto API)
+├── config.php          ← DB config (tidak di-push)
+├── config.example.php  ← Template config
+├── router.php          ← PHP built-in server router
+├── schema.sql          ← MySQL schema
+├── seed_marko.php      ← Seed akun demo
+├── composer.json       ← Ratchet dependency
+├── api/                ← REST endpoints
+│   ├── auth.php
+│   ├── users.php
+│   ├── chats.php
+│   ├── messages.php
+│   ├── status.php
+│   ├── reels.php
+│   ├── channels.php
+│   └── upload.php
+├── ws/                 ← WebSocket server
+│   ├── server.php      ← Entry point
+│   ├── ChatServer.php  ← Ratchet handler
+│   └── README.md
+└── uploads/            ← Media (tidak di-push)
 ```
 
-## Real-time
-App polling setiap 3 detik.  
-WebSocket opsional (port 3251) — bisa tambah Ratchet nanti.
+## E2E Encryption
+- Key exchange: **ECDH P-256** per device
+- Session key: **HKDF-SHA256 → AES-GCM-256**
+- IV: 96-bit random per pesan
+- Private key: tersimpan di **IndexedDB device**, tidak pernah dikirim ke server
+- Public key: upload ke server saat login, diambil saat buka chat
+
+## Lisensi
+MIT

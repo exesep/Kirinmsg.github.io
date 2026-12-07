@@ -13,7 +13,7 @@ echo "  edit config.php: DB_USER, DB_PASS, SECRET_KEY"
 echo ""
 
 # WS server di background
-php ws_server.php &
+php ws/server.php &
 WS_PID=$!
 echo "[OK] WS server PID=$WS_PID"
 

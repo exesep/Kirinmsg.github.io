@@ -13,7 +13,7 @@ echo   4. Edit config.php: DB_USER, DB_PASS, SECRET_KEY
 echo.
 
 :: Jalankan WS server di window terpisah
-start "ChatApp WS" cmd /k "php ws_server.php"
+start "ChatApp WS" cmd /k "php ws/server.php"
 
 :: Tunggu 1 detik biar WS siap
 timeout /t 1 /nobreak >nul
