@@ -383,32 +383,53 @@ async function logout() {
 // ─── INTRO SPLASH ────────────────────────────────────────────────────────────
 
 function runIntroSplash(then) {
-    // total intro: ~3.5s (bar fills at 1.6s start + 1.6s duration = 3.2s, +0.3s fade)
     const splash = document.getElementById('intro-splash');
     if (!splash) { then(); return; }
 
-    const TOTAL = 3400; // ms
+    const TOTAL = 2800; // ms — cukup untuk semua animasi
+
+    // failsafe: kalau setelah 5s masih stuck, paksa lanjut
+    const failsafe = setTimeout(() => {
+        splash.style.display = 'none';
+        then();
+    }, 5000);
 
     setTimeout(() => {
         splash.classList.add('fade-out');
         setTimeout(() => {
+            clearTimeout(failsafe);
             splash.style.display = 'none';
             then();
-        }, 650);
+        }, 600);
     }, TOTAL);
 }
 
 // ─── BOOT ────────────────────────────────────────────────────────────────────
 
 async function boot() {
-    // always play intro first
     runIntroSplash(async () => {
+        // tampilkan auth dulu — dijamin tidak stuck
         el('auth-screen').classList.remove('hidden');
+
         if (!session) return;
+
+        // coba auto-login, timeout 4s — kalau gagal (GitHub Pages/no backend) tetap di auth
         try {
-            currentUser = await api('GET', '/auth/me');
-            startApp();
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 4000);
+            const res = await fetch(`${API}/api/auth/me`, {
+                headers: { 'X-Session': session },
+                signal: controller.signal,
+            });
+            clearTimeout(timeout);
+            if (res.ok) {
+                currentUser = await res.json();
+                startApp();
+            } else {
+                localStorage.removeItem('session');
+            }
         } catch {
+            // no backend (GitHub Pages) atau timeout — tetap di auth screen
             localStorage.removeItem('session');
         }
     });
