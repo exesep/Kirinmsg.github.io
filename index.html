@@ -69,7 +69,7 @@
 </div>
 
 <!-- AUTH SCREEN — WA-style multi-step -->
-<div id="auth-screen" class="screen hidden">
+<div id="auth-screen" class="screen">
 
   <!-- animated bg blobs -->
   <div class="auth-bg">
@@ -470,5 +470,44 @@
 
 <script src="crypto.js"></script>
 <script src="app.js"></script>
+
+<script>
+// inline failsafe — jalan setelah semua script load
+// kalau boot() tidak dipanggil atau crash, ini yang handle
+(function() {
+  var SPLASH_MS = 2800;
+  var FADE_MS   = 600;
+
+  function dismissSplash() {
+    var splash = document.getElementById('intro-splash');
+    var auth   = document.getElementById('auth-screen');
+    if (!splash) return;
+    splash.classList.add('fade-out');
+    setTimeout(function() {
+      splash.style.display = 'none';
+      if (auth) {
+        auth.style.display    = 'flex';
+        auth.style.opacity    = '1';
+        auth.style.visibility = 'visible';
+        auth.classList.remove('hidden');
+      }
+    }, FADE_MS);
+  }
+
+  // selalu paksa dismiss setelah SPLASH_MS + FADE_MS
+  setTimeout(dismissSplash, SPLASH_MS);
+
+  // hard failsafe: 6 detik apapun yang terjadi
+  setTimeout(function() {
+    var splash = document.getElementById('intro-splash');
+    var auth   = document.getElementById('auth-screen');
+    if (splash) splash.style.display = 'none';
+    if (auth) {
+      auth.style.cssText = 'display:flex!important;opacity:1!important;visibility:visible!important';
+      auth.classList.remove('hidden');
+    }
+  }, 6000);
+})();
+</script>
 </body>
 </html>
